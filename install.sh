@@ -31,8 +31,6 @@ GITHUB_OWNER="${VECTORGRID_GITHUB_OWNER:-VectorGrid}"
 # repository stays private. Override with VECTORGRID_GITHUB_REPO.
 GITHUB_REPO="${VECTORGRID_GITHUB_REPO:-vectorgrid}"
 INSTALL_DIR="${VECTORGRID_INSTALL_DIR:-$HOME/.vectorgrid/bin}"
-# The newest version that has been tested on NVIDIA GPUs. Empty: they get the latest one, too.
-CUDA_VERSION="v0.6.70"
 
 # -----------------------------------------------------------------------------
 # Tiny logging helpers.
@@ -112,16 +110,6 @@ sha256_of() {
 # Main install flow.
 # -----------------------------------------------------------------------------
 main() {
-  TARGET="$(detect_target)"
-  case "${TARGET}" in
-    *-cuda)
-      if [ -z "${VECTORGRID_VERSION}" ] && [ -n "${CUDA_VERSION}" ]; then
-        VECTORGRID_VERSION="${CUDA_VERSION}"
-        info "Found an NVIDIA GPU. ${CUDA_VERSION} is the newest version that has been tested on them."
-      fi
-      ;;
-  esac
-
   # Resolve "latest" unless the caller pinned a version.
   if [ -z "${VECTORGRID_VERSION}" ]; then
     info "Resolving latest release..."
@@ -134,6 +122,7 @@ main() {
     [ -n "${VECTORGRID_VERSION}" ] || fatal "Could not determine the latest release. Pin one with VECTORGRID_VERSION=vX.Y.Z"
   fi
 
+  TARGET="$(detect_target)"
   PKG="vectorgrid-${VECTORGRID_VERSION}-${TARGET}"
   BASE_URL="https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${VECTORGRID_VERSION}"
   TARBALL_URL="${BASE_URL}/${PKG}.tar.gz"
